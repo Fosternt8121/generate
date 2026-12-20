@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db, spendSparks, setTheme } from '../db'
+import { db, spendSparks, setTheme, streakBadge } from '../db'
 import { THEMES } from '../sparks'
 
 export default function Profile() {
@@ -27,6 +27,10 @@ export default function Profile() {
           <div className="profile-value">{profile.streak}</div>
           <div className="profile-label">Стрик</div>
         </div>
+      </div>
+
+      <div className="badge-line">
+        Эмблема: <strong>{streakBadge(profile.streak || 0)}</strong>
       </div>
 
       <h3>Темы профиля</h3>
