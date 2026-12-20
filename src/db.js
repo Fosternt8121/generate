@@ -58,6 +58,7 @@ export async function getTodayPlan() {
 export async function toggleGoal(date, goalId) {
   const plan = await db.daily.get(date)
   if (!plan) return
+  const before = plan.goals.find(g => g.id === goalId)?.done
   const goals = plan.goals.map(g =>
     g.id === goalId ? { ...g, done: !g.done } : g
   )
@@ -71,12 +72,13 @@ export async function toggleGoal(date, goalId) {
   const today = todayKey()
   let lastActiveDate = profile.lastActiveDate
 
-  // Начисляем искры за каждую новую отметку
-  if (goals.find(g => g.id === goalId)?.done) {
+  // +2 искры за новую отметку (и -2 если снял)
+  if (!before && goals.find(g => g.id === goalId)?.done) {
     sparks += 2
+  } else if (before && !goals.find(g => g.id === goalId)?.done) {
+    sparks = Math.max(0, sparks - 2)
   }
 
-  // Бонус за все 3 цели
   if (allDone && lastActiveDate !== today) {
     sparks += 10
     streak += 1
