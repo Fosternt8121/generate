@@ -5,7 +5,7 @@ export const db = new Dexie('SparkDailyDB')
 db.version(2).stores({
   daily: 'date',
   profile: 'id',
-  history: '++id, date',
+  history: 'date',
   customGoals: '++id'
 })
 
@@ -81,12 +81,32 @@ export async function addCustomGoal(label, emoji) {
   if (!label.trim()) return
   const id = 'custom_' + Date.now()
   await db.customGoals.add({ id, label: label.trim(), emoji: emoji || '⭐' })
-  const profile = await db.profile.get(1)
   await addAchievement('custom_goal')
 }
 
 export async function deleteCustomGoal(id) {
   await db.customGoals.delete(id)
+}
+
+async function upsertHistory(date, completed, total, allDone) {
+  const existing = await db.history.get(date)
+  if (existing) {
+    await db.history.put({
+      ...existing,
+      completed,
+      total,
+      allDone,
+      sparksEarned: allDone ? 16 : completed * 2
+    })
+  } else {
+    await db.history.put({
+      date,
+      completed,
+      total,
+      allDone,
+      sparksEarned: allDone ? 16 : completed * 2
+    })
+  }
 }
 
 export async function toggleGoal(date, goalId) {
@@ -146,13 +166,7 @@ export async function toggleGoal(date, goalId) {
     lastPerfectDate
   })
 
-  await db.history.add({
-    date,
-    completed: goals.filter(g => g.done).length,
-    total: goals.length,
-    allDone,
-    sparksEarned: allDone ? 16 : 0
-  })
+  await upsertHistory(date, goals.filter(g => g.done).length, goals.length, allDone)
 }
 
 export async function addAchievement(code) {
