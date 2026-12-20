@@ -35,13 +35,22 @@ export default function App() {
       </header>
 
       <nav className="tabs">
-        <button className={`tab ${tab === 'daily' ? 'tab-active' : ''}`} onClick={() => setTab('daily')}>
+        <button
+          className={`tab ${tab === 'daily' ? 'tab-active' : ''}`}
+          onClick={() => setTab('daily')}
+        >
           Сегодня
         </button>
-        <button className={`tab ${tab === 'profile' ? 'tab-active' : ''}`} onClick={() => setTab('profile')}>
+        <button
+          className={`tab ${tab === 'profile' ? 'tab-active' : ''}`}
+          onClick={() => setTab('profile')}
+        >
           Профиль
         </button>
-        <button className={`tab ${tab === 'history' ? 'tab-active' : ''}`} onClick={() => setTab('history')}>
+        <button
+          className={`tab ${tab === 'history' ? 'tab-active' : ''}`}
+          onClick={() => setTab('history')}
+        >
           История
         </button>
       </nav>
